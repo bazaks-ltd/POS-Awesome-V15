@@ -1,0 +1,420 @@
+/*
+ * Touch layout for 1024x768 counter-service tills.
+ *
+ * Opt-in per POS Profile (custom field posa_touch_layout). Pos.vue puts
+ * `posa-touch` on <body>; every rule here is scoped to it, so with the field
+ * unticked the stock layout is untouched.
+ *
+ * Upstream sizes its cards with vh heights + `resize: vertical` + overflow,
+ * which stacks three scroll/resize regions on top of each other and leaves the
+ * item grid unscrollable. Here the page is a fixed-height flex shell and each
+ * pane scrolls exactly one inner region.
+ */
+
+body.posa-touch {
+	--touch-top: 64px; /* navbar height, re-measured by Pos.vue */
+	--touch-gap: 6px;
+	overflow: hidden;
+}
+
+/* ---------- shell ---------- */
+body.posa-touch .pos-main-container {
+	height: calc(100vh - var(--touch-top));
+	overflow: hidden;
+	padding-top: 0;
+}
+
+body.posa-touch .dynamic-main-row {
+	height: 100%;
+	flex-wrap: nowrap;
+	align-items: stretch;
+}
+
+body.posa-touch .dynamic-main-row > .dynamic-col {
+	height: 100%;
+	min-height: 0;
+	margin-top: 0;
+	padding: var(--touch-gap);
+	display: flex;
+	flex-direction: column;
+	flex: 0 0 56%;
+	max-width: 56%;
+}
+
+body.posa-touch .dynamic-main-row > .dynamic-col:last-child {
+	flex: 0 0 44%;
+	max-width: 44%;
+}
+
+/* No pane may be hand-resized or sized from vh in touch mode */
+body.posa-touch .resizable,
+body.posa-touch .pos-main-container .v-card {
+	resize: none !important;
+}
+
+/* ---------- item pane ---------- */
+body.posa-touch .items-selector-root {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+
+body.posa-touch .items-selector-root > .selection {
+	flex: 1 1 auto;
+	min-height: 0;
+	height: auto !important;
+	max-height: none !important;
+	width: 100%;
+	margin: 0 !important; /* upstream mx-auto would shrink-wrap it in a flex column */
+	overflow: hidden !important;
+	display: flex;
+	flex-direction: column;
+}
+
+body.posa-touch .items-selector-root > .selection > .dynamic-padding {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	padding: 6px;
+}
+
+body.posa-touch .sticky-header {
+	flex: 0 0 auto;
+	position: static;
+}
+
+/* Settings / Reload are admin chores, not till actions */
+body.posa-touch .settings-row,
+body.posa-touch .items-footer-card {
+	display: none !important;
+}
+
+body.posa-touch .sticky-header .v-field {
+	min-height: 52px;
+}
+
+/* the grid row: category rail + tile grid side by side */
+body.posa-touch .items-body-row {
+	flex: 1 1 auto;
+	min-height: 0;
+	flex-wrap: nowrap;
+	margin: 0;
+}
+
+body.posa-touch .items-body-col {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: nowrap;
+	gap: 8px;
+	height: 100%;
+	min-height: 0;
+	padding: 0 !important;
+}
+
+body.posa-touch .touch-rail {
+	flex: 0 0 118px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	padding: 2px 2px 8px 0;
+}
+
+body.posa-touch .touch-rail-btn {
+	flex: 0 0 auto;
+	min-height: 52px;
+	padding: 6px 10px;
+	border-radius: 10px;
+	border: 1px solid rgba(0, 0, 0, 0.14);
+	background: rgba(var(--v-theme-surface), 1);
+	color: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.15;
+	text-align: left;
+	word-break: break-word;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	user-select: none;
+}
+
+body.posa-touch .touch-rail-btn:active {
+	transform: scale(0.97);
+}
+
+body.posa-touch .touch-rail-btn.active {
+	background: rgb(var(--v-theme-primary));
+	border-color: rgb(var(--v-theme-primary));
+	color: #fff;
+}
+
+body.posa-touch .items-card-container {
+	flex: 1 1 0; /* fill the row even when a category has only a few items */
+	min-width: 0;
+	min-height: 0;
+	height: 100%;
+}
+
+/* The grid is the scroller: explicit height, touch panning, no GPU layer hacks */
+body.posa-touch .items-card-grid {
+	height: 100% !important;
+	max-height: none !important;
+	grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+	grid-auto-rows: max-content;
+	align-content: start;
+	gap: 8px;
+	padding: 2px 4px 12px 2px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	transform: none;
+	will-change: auto;
+}
+
+body.posa-touch .items-card-grid::-webkit-scrollbar {
+	width: 10px;
+}
+
+body.posa-touch .card-item-card {
+	min-height: 96px;
+	border-radius: 10px;
+	transform: none;
+	will-change: auto;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+body.posa-touch .card-item-card:hover {
+	transform: none;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+body.posa-touch .card-item-card:active {
+	transform: scale(0.97);
+	border-color: rgb(var(--v-theme-primary));
+}
+
+body.posa-touch .card-item-image-container {
+	height: 44px;
+}
+
+body.posa-touch .card-item-content {
+	padding: 6px 8px 8px;
+	gap: 4px;
+}
+
+body.posa-touch .card-item-header {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+body.posa-touch .card-item-name {
+	font-size: 14px;
+	line-height: 1.2;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+body.posa-touch .card-item-code,
+body.posa-touch .card-item-stock {
+	display: none !important;
+}
+
+body.posa-touch .card-item-price .price-amount,
+body.posa-touch .card-item-price .currency-symbol {
+	font-size: 15px;
+	font-weight: 700;
+}
+
+/* ---------- cart pane ---------- */
+body.posa-touch .invoice-root {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+
+body.posa-touch .invoice-main-card {
+	flex: 1 1 auto;
+	min-height: 0;
+	height: auto !important;
+	max-height: none !important;
+	width: 100%;
+	margin: 0 !important;
+	overflow: hidden !important;
+	display: flex;
+	flex-direction: column;
+}
+
+body.posa-touch .invoice-main-card > .dynamic-padding {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	padding: 6px;
+}
+
+body.posa-touch .invoice-main-card .items-table-wrapper {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+/* "Columns" is a back-office control */
+body.posa-touch .column-selector-btn {
+	display: none;
+}
+
+/* ---------- summary / actions ---------- */
+/* One compact block: [ Total | PAY ] over a row of four action buttons.
+   The Vue rows/cols are flattened with display:contents so the buttons and
+   Total can be placed on a single grid. */
+body.posa-touch .invoice-summary {
+	flex: 0 0 auto;
+	margin-top: var(--touch-gap) !important;
+	padding: 8px !important;
+	overflow: visible !important;
+}
+
+body.posa-touch .invoice-summary > .v-row {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 6px;
+	margin: 0;
+}
+
+body.posa-touch .invoice-summary .summary-info,
+body.posa-touch .invoice-summary .summary-actions,
+body.posa-touch .invoice-summary .summary-info > .v-row,
+body.posa-touch .invoice-summary .summary-actions > .v-row {
+	display: contents;
+}
+
+body.posa-touch .invoice-summary .v-col {
+	padding: 0;
+	max-width: 100%;
+	min-width: 0;
+}
+
+/* Qty and discounts are not used at the cafeteria; Total is the one number */
+body.posa-touch .invoice-summary .summary-info .v-col {
+	display: none;
+}
+
+body.posa-touch .invoice-summary .summary-info .summary-total-col {
+	display: block;
+	order: 1;
+	grid-column: span 2;
+}
+
+body.posa-touch .invoice-summary .summary-total-col .v-field {
+	font-size: 24px;
+	font-weight: 700;
+	min-height: 64px;
+}
+
+body.posa-touch .invoice-summary .summary-actions .v-col {
+	order: 3;
+	grid-column: span 1;
+}
+
+body.posa-touch .invoice-summary .summary-actions .summary-pay-col {
+	order: 2;
+	grid-column: span 2;
+}
+
+body.posa-touch .invoice-summary .summary-btn {
+	width: 100%;
+	min-height: 52px;
+	height: auto;
+	padding: 4px;
+	font-size: 12px;
+	letter-spacing: 0;
+	line-height: 1.1;
+}
+
+body.posa-touch .invoice-summary .summary-btn .v-btn__prepend {
+	display: none;
+}
+
+body.posa-touch .invoice-summary .summary-btn .v-btn__content {
+	white-space: normal;
+	text-align: center;
+}
+
+body.posa-touch .invoice-summary .summary-pay-col .pay-btn {
+	min-height: 64px;
+	font-size: 22px;
+	font-weight: 700;
+}
+
+body.posa-touch .invoice-summary .summary-pay-col .pay-btn .v-btn__prepend {
+	display: inline-flex;
+}
+
+/* ---------- cart table: fit the 42% pane with no sideways scroll ---------- */
+body.posa-touch .invoice-main-card .v-row.items {
+	flex: 0 0 auto; /* Vuetify rows grow; this one must stay content-height */
+	margin: 0;
+	padding: 0 !important;
+}
+
+body.posa-touch .items-table-container table {
+	width: 100%;
+	table-layout: auto;
+}
+
+/* Rate duplicates Amount for the usual qty of 1 and is never edited here;
+   the expand chevron opens back-office fields */
+body.posa-touch .items-table-container th:nth-child(3),
+body.posa-touch .items-table-container td:nth-child(3),
+body.posa-touch .items-table-container th:nth-child(6),
+body.posa-touch .items-table-container td:nth-child(6) {
+	display: none !important;
+}
+
+/* finger-sized qty stepper and delete */
+body.posa-touch .pos-table__qty-counter {
+	gap: 2px;
+	padding: 2px;
+}
+
+body.posa-touch .responsive-table-container.compact-view .pos-table__qty-btn,
+body.posa-touch .items-table-container td .v-btn--icon,
+body.posa-touch .items-table-container td button:not(.pos-table__qty-btn) {
+	width: 40px !important;
+	height: 40px !important;
+	min-width: 40px !important;
+}
+
+body.posa-touch .items-table-container th,
+body.posa-touch .items-table-container td {
+	padding-left: 4px !important;
+	padding-right: 4px !important;
+	width: auto !important;
+}
+
+body.posa-touch .pos-table__qty-display {
+	min-width: 36px;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+body.posa-touch .items-table-container tbody tr {
+	height: 60px;
+}
+
+/* ---------- dialogs: capped and internally scrollable ---------- */
+body.posa-touch .v-overlay__content > .v-card {
+	max-height: 92vh;
+	overflow-y: auto;
+}

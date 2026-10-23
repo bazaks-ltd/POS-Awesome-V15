@@ -1,5 +1,5 @@
 <template>
-	<div :style="responsiveStyles">
+	<div :style="responsiveStyles" class="items-selector-root">
 		<v-dialog v-model="scanErrorDialog" persistent max-width="420" content-class="scan-error-dialog">
 			<v-card>
 				<v-card-title class="d-flex align-center text-error text-h6">
@@ -110,7 +110,7 @@
 								hide-details
 							></v-checkbox>
 						</v-col>
-						<v-col cols="12" class="dynamic-margin-xs">
+						<v-col cols="12" class="dynamic-margin-xs settings-row">
 							<div class="settings-container">
 								<v-btn
 									density="compact"
@@ -211,8 +211,20 @@
 						</v-col>
 					</v-row>
 				</div>
-				<v-row class="items">
-					<v-col cols="12" class="pt-0 mt-0">
+				<v-row class="items items-body-row">
+					<v-col cols="12" class="pt-0 mt-0 items-body-col">
+						<div v-if="pos_profile.posa_touch_layout" class="touch-rail">
+							<button
+								v-for="g in items_group"
+								:key="g"
+								type="button"
+								class="touch-rail-btn"
+								:class="{ active: item_group === g }"
+								@click="item_group = g"
+							>
+								{{ g === "ALL" ? __("All") : groupLabel(g) }}
+							</button>
+						</div>
 						<div v-if="items_view == 'card'" class="items-card-container">
 							<div v-if="loading" class="items-card-grid">
 								<Skeleton v-for="n in 8" :key="n" class="mb-4" height="120" />
@@ -229,7 +241,7 @@
 									:key="item.item_code"
 									class="card-item-card"
 									@click="select_item($event, item)"
-									:draggable="true"
+									:draggable="!pos_profile.posa_touch_layout"
 									@dragstart="onDragStart($event, item)"
 									@dragend="onDragEnd"
 								>
@@ -386,7 +398,7 @@
 				</v-row>
 			</div>
 		</v-card>
-		<v-card class="cards mb-0 mt-3 dynamic-padding resizable" style="resize: vertical; overflow: auto">
+		<v-card class="cards mb-0 mt-3 dynamic-padding resizable items-footer-card" style="resize: vertical; overflow: auto">
 			<v-row no-gutters align="center" justify="center" class="dynamic-spacing-sm">
 				<v-col cols="12" class="mb-2">
 					<v-select
@@ -999,6 +1011,14 @@ export default {
 		checkItemContainerOverflow() {
 			const el = this.$refs.itemsContainer;
 			if (!el) {
+				this.isOverflowing = false;
+				return;
+			}
+
+			// Touch layout sizes the grid with flex; a vh-derived max-height here
+			// is what collapsed it to a sliver.
+			if (this.pos_profile.posa_touch_layout) {
+				el.style.maxHeight = "";
 				this.isOverflowing = false;
 				return;
 			}
@@ -1690,6 +1710,12 @@ export default {
 					},
 				});
 			}
+		},
+		// Item groups arrive in ERPNext's shouting caps; title-case them for the till
+		groupLabel(g) {
+			return String(g)
+				.toLowerCase()
+				.replace(/(^|[\s/&-])([a-z])/g, (_m, sep, ch) => sep + ch.toUpperCase());
 		},
 		get_items_groups() {
 			if (!this.pos_profile) {
@@ -3221,7 +3247,8 @@ export default {
 			this.stock_settings = data.stock_settings || {};
 			this.get_items_groups();
 			await this.initializeItems();
-			this.items_view = this.pos_profile.posa_default_card_view ? "card" : "list";
+			this.items_view =
+				this.pos_profile.posa_default_card_view || this.pos_profile.posa_touch_layout ? "card" : "list";
 		});
 		this.eventBus.on("update_cur_items_details", () => {
 			this.update_cur_items_details();

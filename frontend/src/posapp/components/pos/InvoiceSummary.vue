@@ -1,11 +1,11 @@
 <template>
 	<v-card
-		class="cards mb-0 mt-3 py-2 px-3 rounded-lg resizable pos-themed-card"
+		class="cards mb-0 mt-3 py-2 px-3 rounded-lg resizable pos-themed-card invoice-summary"
 		style="resize: vertical; overflow: auto"
 	>
 		<v-row dense>
 			<!-- Summary Info -->
-			<v-col cols="12" md="7">
+			<v-col cols="12" md="7" class="summary-info">
 				<v-row dense>
 					<!-- Total Qty -->
 					<v-col cols="6">
@@ -74,7 +74,7 @@
 					</v-col>
 
 					<!-- Total (moved to maintain row alignment) -->
-					<v-col cols="6">
+					<v-col cols="6" class="summary-total-col">
 						<v-text-field
 							:model-value="formatCurrency(subtotal)"
 							:prefix="currencySymbol(displayCurrency)"
@@ -91,7 +91,7 @@
 			</v-col>
 
 			<!-- Action Buttons -->
-			<v-col cols="12" md="5">
+			<v-col cols="12" md="5" class="summary-actions">
 				<v-row dense>
 					<v-col cols="6">
 						<v-btn
@@ -171,7 +171,7 @@
 							{{ __("Print Draft") }}
 						</v-btn>
 					</v-col>
-					<v-col cols="12">
+					<v-col cols="12" class="summary-pay-col">
 						<v-btn
 							block
 							color="success"

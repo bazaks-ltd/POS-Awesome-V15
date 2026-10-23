@@ -275,6 +275,7 @@ fixtures = [
                     "POS Profile-posa_display_discount_amount",
                     "POS Profile-posa_allow_change_posting_date",
                     "POS Profile-posa_default_card_view",
+                    "POS Profile-posa_touch_layout",
                     "POS Profile-posa_default_sales_order",
                     "POS Profile-column_break_dqsba",
                     "POS Profile-posa_use_server_cache",

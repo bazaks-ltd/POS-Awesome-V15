@@ -122,6 +122,19 @@ export default {
 				this.eventBus.emit("set_pos_settings", doc);
 			});
 		},
+		// "Touch layout" is opt-in per POS Profile (posa_touch_layout). The class
+		// goes on <body> so the navbar, dialogs and both panes can all be styled
+		// from styles/touch.css; unticking the field restores the stock layout.
+		applyTouchLayout(profile) {
+			const on = !!(profile && profile.posa_touch_layout);
+			document.body.classList.toggle("posa-touch", on);
+			if (on) this.measureTouchTop();
+		},
+		measureTouchTop() {
+			const nav = document.querySelector(".posapp nav, nav.pos-themed-card");
+			const top = nav ? Math.ceil(nav.getBoundingClientRect().bottom) : 64;
+			document.body.style.setProperty("--touch-top", `${top}px`);
+		},
 		checkLoadingComplete() {
 			if (this.itemsLoaded && this.customersLoaded) {
 				console.info("Loading completed");
@@ -133,11 +146,13 @@ export default {
 		this.$nextTick(function () {
 			this.check_opening_entry();
 			this.get_pos_setting();
+			window.addEventListener("resize", this.measureTouchTop);
 			this.eventBus.on("close_opening_dialog", () => {
 				this.dialog = false;
 			});
 			this.eventBus.on("register_pos_data", (data) => {
 				this.pos_profile = data.pos_profile;
+				this.applyTouchLayout(this.pos_profile);
 				this.get_offers(this.pos_profile.name, this.pos_profile);
 				this.pos_opening_shift = data.pos_opening_shift;
 				this.eventBus.emit("register_pos_profile", data);
@@ -147,6 +162,7 @@ export default {
 			// ensure offers are fetched as well
 			this.eventBus.on("register_pos_profile", (data) => {
 				if (data && data.pos_profile) {
+					this.applyTouchLayout(data.pos_profile);
 					this.get_offers(data.pos_profile.name, data.pos_profile);
 				}
 			});
@@ -183,6 +199,8 @@ export default {
 		});
 	},
 	beforeUnmount() {
+		document.body.classList.remove("posa-touch");
+		window.removeEventListener("resize", this.measureTouchTop);
 		this.eventBus.off("close_opening_dialog");
 		this.eventBus.off("register_pos_data");
 		this.eventBus.off("register_pos_profile");
