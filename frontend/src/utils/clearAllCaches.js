@@ -67,6 +67,30 @@ export async function clearCacheAPI(cacheNames = []) {
 	}
 }
 
+export async function unregisterServiceWorkers() {
+	if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+	try {
+		const regs = await navigator.serviceWorker.getRegistrations();
+		await Promise.all(regs.map((r) => r.unregister()));
+		console.log("[ClearAllCaches] service workers unregistered", regs.length);
+	} catch (e) {
+		console.error("[ClearAllCaches] Failed to unregister service workers", e);
+		throw e;
+	}
+}
+
+// The browser's HTTP cache cannot be emptied from script, but re-fetching a
+// file with cache: "reload" replaces its cached copy, so the next page load
+// gets the current build. Needed on tills that have no keyboard for Ctrl+Shift+R.
+export async function refreshAppAssets() {
+	const urls = [
+		"/assets/posawesome/dist/js/posawesome.umd.js",
+		"/assets/posawesome/dist/js/posawesome.css",
+		"/sw.js",
+	];
+	await Promise.all(urls.map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
+}
+
 export async function clearAllCaches(
 	options = {
 		confirmBeforeClear: true,
@@ -114,6 +138,10 @@ export async function clearAllCaches(
 		}
 
 		await Promise.all(tasks);
+		if (!opts.skipStorage.includes("serviceWorker")) {
+			await unregisterServiceWorkers();
+			await refreshAppAssets();
+		}
 		opts.onSuccess();
 	} catch (e) {
 		opts.onError(e);

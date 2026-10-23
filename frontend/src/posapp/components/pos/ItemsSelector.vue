@@ -971,11 +971,12 @@ export default {
 			}
 			const search = this.get_search(this.first_search);
 			const itemGroup = this.item_group !== "ALL" ? this.item_group.toLowerCase() : "";
+			const pageSize = this.touchPageSize;
 			const pageItems = await searchStoredItems({
 				search,
 				itemGroup,
-				limit: this.itemsPerPage,
-				offset: this.currentPage * this.itemsPerPage,
+				limit: pageSize,
+				offset: this.currentPage * pageSize,
 			});
 			const total = pageItems.length || 1;
 			pageItems.forEach((it, idx) => {
@@ -1370,7 +1371,7 @@ export default {
 						item_group: gr,
 						search_value: sr,
 						customer: vm.customer,
-						limit: vm.itemsPageLimit,
+						limit: vm.touchPageSize || vm.itemsPageLimit,
 						start_after: null,
 						include_image: 1,
 						item_groups: profileGroups,
@@ -1400,7 +1401,7 @@ export default {
 				vm.eventBus.emit("set_all_items", vm.items);
 				console.log("[ItemsSelector] set_all_items emitted", { itemsLength: vm.items.length });
 
-				const hasMore = !vm.pos_profile.pose_use_limit_search && items.length === vm.itemsPageLimit;
+				const hasMore = !vm.pos_profile.pose_use_limit_search && items.length === (vm.touchPageSize || vm.itemsPageLimit);
 				vm.loadProgress = vm.totalItemCount
 					? Math.round((items.length / vm.totalItemCount) * 100)
 					: 100;
@@ -1472,7 +1473,7 @@ export default {
 				requestToken,
 				loaded,
 			});
-			const limit = this.itemsPageLimit;
+			const limit = this.touchPageSize || this.itemsPageLimit;
 			const profileGroups = (this.pos_profile?.item_groups || []).map((g) => g.item_group);
 			// When the limit is extremely high, treat it as
 			// "no incremental loading" and exit early.
@@ -3093,6 +3094,11 @@ export default {
 		headers() {
 			return this.getItemsHeaders();
 		},
+		// A cafeteria menu is ~100 items: show a whole category at once instead of
+		// paging 50 at a time (which cut categories such as Hot/Cold Foods short).
+		touchPageSize() {
+			return this.pos_profile && this.pos_profile.posa_touch_layout ? 1000 : 0;
+		},
 		filtered_items() {
 			if (!this.items || this.items.length === 0) {
 				return [];
@@ -3153,7 +3159,7 @@ export default {
 			}
 
 			// Apply pagination
-			const limit = this.enable_custom_items_per_page ? this.items_per_page : this.itemsPerPage;
+			const limit = this.touchPageSize || (this.enable_custom_items_per_page ? this.items_per_page : this.itemsPerPage);
 			filteredItems = filteredItems.slice(0, limit);
 
 			// Ensure quantities are defined
