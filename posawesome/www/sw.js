@@ -1,4 +1,5 @@
-const CACHE_NAME = "posawesome-cache-v1";
+// Bump this to make every till drop its cached bundle on the next load.
+const CACHE_NAME = "posawesome-cache-v2";
 const MAX_CACHE_ITEMS = 1000;
 
 async function enforceCacheLimit(cache) {
@@ -31,7 +32,7 @@ self.addEventListener("install", (event) => {
 			await Promise.all(
 				resources.map(async (url) => {
 					try {
-						const resp = await fetch(url);
+						const resp = await fetch(url, { cache: "reload" });
 						if (resp && resp.ok) {
 							await cache.put(url, resp.clone());
 						}
@@ -87,6 +88,32 @@ self.addEventListener("fetch", (event) => {
 					}
 
 					return Response.error();
+				}
+			})(),
+		);
+		return;
+	}
+
+	// The app bundle (js/css) is network-first: a rebuilt bundle must reach the
+	// till on the next load without anyone clearing caches by hand (the till has
+	// no keyboard). The cached copy is only the offline fallback.
+	if (url.origin === self.location.origin && url.pathname.startsWith("/assets/posawesome/dist/js/")) {
+		event.respondWith(
+			(async () => {
+				try {
+					const resp = await fetch(event.request, { cache: "no-cache" });
+					if (resp && resp.ok && resp.status === 200) {
+						try {
+							const cache = await caches.open(CACHE_NAME);
+							await cache.put(event.request, resp.clone());
+						} catch (e) {
+							console.warn("SW cache put failed", e);
+						}
+					}
+					return resp;
+				} catch (err) {
+					const cached = await caches.match(event.request);
+					return cached || Response.error();
 				}
 			})(),
 		);

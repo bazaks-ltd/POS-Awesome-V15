@@ -103,7 +103,7 @@ frappe.PosApp.posapp = class {
 			window.location.hostname === "127.0.0.1"
 		) {
 			navigator.serviceWorker
-				.register("/sw.js")
+				.register("/sw.js", { updateViaCache: "none" })
 				.catch((err) => console.error("SW registration failed", err));
 		}
 	}
